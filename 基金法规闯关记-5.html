@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>法规通关令 · 基金从业闯关记</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --ink-2:#28396092;
+    --paper:#F2E9D8;
+    --paper-light:#FAF6EC;
+    --paper-deep:#E6D9BD;
+    --seal:#B23A2E;
+    --seal-dark:#8C2A21;
+    --jade:#2F6B5E;
+    --jade-light:#dff0ea;
+    --gold:#C9A227;
+    --text:#2B2A28;
+    --text-soft:#5b5650;
+    --line:#d8cdb0;
+    --danger:#B23A2E;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background: var(--ink);
+    color:var(--text);
+    font-family:"Noto Sans SC", sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  #app{ max-width:480px; margin:0 auto; min-height:100vh; position:relative; background:var(--paper); box-shadow:0 0 40px rgba(0,0,0,.5);}
+  .serif{ font-family:"Noto Serif SC", serif; }
+  .mono{ font-family:"JetBrains Mono", monospace; }
+  ::selection{ background: var(--gold); color:#fff; }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    background: linear-gradient(180deg, var(--ink) 0%, #213357 100%);
+    color: var(--paper-light);
+    padding:14px 16px 12px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom: 3px solid var(--gold);
+  }
+  .topbar .brand{ display:flex; align-items:center; gap:8px; }
+  .topbar .brand .seal-mark{
+    width:30px; height:30px; border-radius:50%;
+    background: var(--seal); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Noto Serif SC"; font-weight:900; font-size:14px;
+    border:2px solid #ffffff55;
+    transform: rotate(-8deg);
+  }
+  .brand-text{ font-family:"Noto Serif SC"; font-weight:700; font-size:16px; letter-spacing:1px;}
+  .brand-text small{ display:block; font-family:"Noto Sans SC"; font-weight:400; font-size:10px; opacity:.7; letter-spacing:2px;}
+  .stat-pills{ display:flex; gap:8px; }
+  .pill{
+    display:flex; align-items:center; gap:4px;
+    background:#ffffff14; border:1px solid #ffffff22;
+    border-radius:20px; padding:4px 10px; font-size:12px;
+    font-family:"JetBrains Mono"; font-weight:700;
+  }
+
+  /* ---------- screens ---------- */
+  .screen{ padding:18px 16px 100px; min-height:60vh; }
+  .hidden{ display:none !important; }
+
+  .section-title{
+    font-family:"Noto Serif SC"; font-weight:900; font-size:21px;
+    color:var(--ink); margin:6px 0 4px; letter-spacing:.5px;
+  }
+  .section-sub{ color:var(--text-soft); font-size:13px; margin-bottom:18px; line-height:1.5;}
+
+  /* ---------- path map ---------- */
+  .path-wrap{ position:relative; padding:10px 0 30px; }
+  .path-line{
+    position:absolute; left:50%; top:30px; bottom:30px; width:4px;
+    background: repeating-linear-gradient(to bottom, var(--line) 0 10px, transparent 10px 18px);
+    transform: translateX(-50%); z-index:0;
+  }
+  .gate-row{ position:relative; z-index:1; display:flex; align-items:center; margin:6px 0 26px; }
+  .gate-row.right{ justify-content:flex-end; }
+  .gate-row.left{ justify-content:flex-start; }
+  .gate{
+    width:130px; cursor:pointer; user-select:none;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    transition: transform .15s ease;
+  }
+  .gate:active{ transform: scale(.95); }
+  .gate-circle{
+    width:78px; height:78px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    background: var(--paper-light);
+    border:4px solid var(--ink);
+    box-shadow: 0 4px 0 var(--line), 0 6px 12px rgba(0,0,0,.15);
+    position:relative;
+  }
+  .gate-circle .num{ font-family:"Noto Serif SC"; font-weight:900; font-size:22px; color:var(--ink); }
+  .gate-circle .ico{ font-size:20px; margin-top:-2px;}
+  .gate.locked .gate-circle{ background:#dcd5c2; border-color:#b6ad95; opacity:.7; }
+  .gate.locked .gate-circle .num, .gate.locked .gate-circle .ico{ color:#8a826c; }
+  .gate.done .gate-circle{ border-color: var(--jade); }
+  .gate-title{ font-size:12px; font-weight:700; text-align:center; color:var(--ink); line-height:1.3;}
+  .gate.locked .gate-title{ color:#9b9277; }
+  .gate-stars{ display:flex; gap:2px; font-size:13px; height:14px; }
+  .stamp-badge{
+    position:absolute; top:-10px; right:-10px;
+    width:30px; height:30px; border-radius:50%;
+    background:var(--seal); color:#fff; border:2px solid #fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:900; transform: rotate(12deg);
+    box-shadow:0 2px 4px rgba(0,0,0,.3);
+  }
+
+  .quick-actions{ display:flex; gap:10px; margin: 4px 0 22px; }
+  .quick-card{
+    flex:1; background:var(--paper-light); border:2px solid var(--ink);
+    border-radius:14px; padding:12px 10px; text-align:center; cursor:pointer;
+    box-shadow:0 3px 0 var(--line);
+  }
+  .quick-card:active{ transform: translateY(2px); box-shadow:none; }
+  .quick-card .qi{ font-size:24px; }
+  .quick-card .qt{ font-family:"Noto Serif SC"; font-weight:700; font-size:13px; margin-top:4px; color:var(--ink);}
+  .quick-card .qd{ font-size:10px; color:var(--text-soft); margin-top:2px; }
+  .quick-card .qcount{ display:inline-block; margin-top:4px; background:var(--seal); color:#fff; font-size:11px; font-weight:700; border-radius:10px; padding:1px 7px; font-family:"JetBrains Mono";}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:block; width:100%; text-align:center; padding:14px;
+    border-radius:14px; border:none; font-family:"Noto Serif SC"; font-weight:700; font-size:16px;
+    cursor:pointer; letter-spacing:1px;
+  }
+  .btn-primary{ background:var(--seal); color:#fff; box-shadow:0 4px 0 var(--seal-dark);}
+  .btn-primary:active{ transform:translateY(3px); box-shadow:none; }
+  .btn-ghost{ background:transparent; border:2px solid var(--ink); color:var(--ink); }
+  .btn-ghost:active{ background:#00000010; }
+  .btn-jade{ background:var(--jade); color:#fff; box-shadow:0 4px 0 #1d4a40;}
+  .btn-jade:active{ transform:translateY(3px); box-shadow:none;}
+  .btn[disabled]{ opacity:.5; pointer-events:none; }
+
+  /* ---------- modal / sheet ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:50;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .sheet{
+    width:100%; max-width:480px; background:var(--paper-light);
+    border-radius:22px 22px 0 0; padding:24px 20px 28px;
+    border-top:4px solid var(--gold);
+    animation: sheetUp .25s ease;
+  }
+  @keyframes sheetUp{ from{ transform:translateY(40px); opacity:0;} to{transform:translateY(0); opacity:1;} }
+  .sheet h3{ font-family:"Noto Serif SC"; font-size:19px; margin:0 0 6px; color:var(--ink);}
+  .sheet p{ font-size:13px; color:var(--text-soft); line-height:1.6; margin:0 0 16px;}
+  .sheet-stats{ display:flex; gap:10px; margin-bottom:18px; }
+  .sheet-stat{ flex:1; text-align:center; background:var(--paper); border-radius:10px; padding:10px 4px;}
+  .sheet-stat .v{ font-family:"JetBrains Mono"; font-weight:700; font-size:18px; color:var(--ink);}
+  .sheet-stat .l{ font-size:10px; color:var(--text-soft); margin-top:2px;}
+
+  /* ---------- quiz ---------- */
+  .quiz-top{ display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .progress-track{ flex:1; height:10px; background:var(--paper-deep); border-radius:6px; overflow:hidden; border:1px solid var(--line);}
+  .progress-fill{ height:100%; background:var(--jade); transition: width .3s ease; }
+  .hearts{ font-size:16px; letter-spacing:2px; white-space:nowrap;}
+  .back-x{ font-size:20px; color:var(--ink); cursor:pointer; padding:4px 8px;}
+
+  .qcard{
+    background:var(--paper-light); border:2px solid var(--ink); border-radius:18px;
+    padding:20px 18px; margin-bottom:16px; box-shadow:0 4px 0 var(--line);
+  }
+  .qcard .chapter-tag{ font-size:11px; color:var(--seal); font-weight:700; letter-spacing:1px; margin-bottom:8px;}
+  .qcard .qtext{ font-size:16px; font-weight:500; line-height:1.6; color:var(--text);}
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{
+    background:var(--paper-light); border:2px solid var(--line); border-radius:12px;
+    padding:13px 14px; font-size:14.5px; line-height:1.5; cursor:pointer; display:flex; gap:10px;
+    transition: all .15s ease;
+  }
+  .opt .tag{ font-family:"JetBrains Mono"; font-weight:700; color:var(--ink); flex-shrink:0;}
+  .opt:active{ background:#00000008; }
+  .opt.correct{ background:var(--jade-light); border-color:var(--jade); }
+  .opt.correct .tag{ color:var(--jade); }
+  .opt.wrong{ background:#f7e2df; border-color:var(--seal); }
+  .opt.wrong .tag{ color:var(--seal); }
+  .opt.disabled{ pointer-events:none; }
+  .opt.dim{ opacity:.45; }
+
+  .explain{
+    margin-top:14px; background:var(--paper); border-left:4px solid var(--gold);
+    border-radius:8px; padding:12px 14px; font-size:13px; line-height:1.6; color:var(--text-soft);
+    animation: fadeIn .25s ease;
+  }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+  .explain b{ color:var(--ink); }
+
+  .next-bar{ position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto;
+    background:var(--paper-light); border-top:2px solid var(--ink); padding:12px 16px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  /* ---------- result / stamp ---------- */
+  .result-wrap{ text-align:center; padding-top:30px; }
+  .stamp-stage{ position:relative; width:180px; height:180px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center;}
+  .stamp{
+    width:160px; height:160px; border-radius:50%; border:6px solid var(--seal);
+    color:var(--seal); display:flex; align-items:center; justify-content:center; flex-direction:column;
+    font-family:"Noto Serif SC"; font-weight:900; transform: scale(2) rotate(-15deg); opacity:0;
+    animation: stampDown .5s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  @keyframes stampDown{ 0%{ transform:scale(2.4) rotate(-15deg); opacity:0;} 60%{ transform:scale(.92) rotate(-12deg); opacity:1;} 80%{transform:scale(1.05) rotate(-12deg);} 100%{ transform:scale(1) rotate(-12deg); opacity:1;} }
+  .stamp .st1{ font-size:15px; letter-spacing:3px;}
+  .stamp .st2{ font-size:26px; margin:2px 0;}
+  .stamp .st3{ font-size:11px; letter-spacing:2px;}
+  .result-stars{ font-size:34px; margin:10px 0; letter-spacing:6px;}
+  .result-title{ font-family:"Noto Serif SC"; font-weight:900; font-size:22px; color:var(--ink); margin-bottom:4px;}
+  .result-sub{ color:var(--text-soft); font-size:13px; margin-bottom:22px;}
+  .xp-gain{ display:inline-block; background:var(--gold); color:#fff; font-family:"JetBrains Mono"; font-weight:700; padding:4px 12px; border-radius:20px; font-size:13px; margin-bottom:24px;}
+
+  /* ---------- mistake book / list ---------- */
+  .mistake-item{ background:var(--paper-light); border:2px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px;}
+  .mistake-item .mi-q{ font-size:14px; margin-bottom:6px; }
+  .mistake-item .mi-tag{ font-size:11px; color:var(--seal); font-weight:700;}
+  .empty-state{ text-align:center; padding:50px 20px; color:var(--text-soft); }
+  .empty-state .ee{ font-size:42px; margin-bottom:10px;}
+
+  /* ---------- flashcards ---------- */
+  .flash-progress{ display:flex; justify-content:space-between; font-size:12px; color:var(--text-soft); margin-bottom:10px; font-family:"JetBrains Mono"; }
+  .flashcard{
+    background:var(--paper-light); border:3px solid var(--ink); border-radius:20px;
+    min-height:220px; display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:26px 20px; margin-bottom:18px; cursor:pointer; position:relative;
+    box-shadow:0 5px 0 var(--line);
+  }
+  .flashcard .face-label{ position:absolute; top:12px; left:16px; font-size:10px; letter-spacing:2px; color:var(--text-soft); font-weight:700;}
+  .flashcard .ftext{ font-size:17px; line-height:1.7; font-weight:500; }
+  .flashcard .ftext .blank{ color:var(--seal); font-weight:900; border-bottom:2px dashed var(--seal); padding:0 4px;}
+  .flashcard.back{ background:var(--jade-light); border-color:var(--jade); }
+  .flashcard .fnote{ margin-top:10px; font-size:12px; color:var(--text-soft); }
+  .flip-hint{ text-align:center; font-size:12px; color:var(--text-soft); margin-bottom:18px;}
+  .rate-row{ display:flex; gap:10px; }
+  .rate-btn{ flex:1; padding:14px 6px; border-radius:14px; border:none; font-family:"Noto Serif SC"; font-weight:700; font-size:14px; cursor:pointer;}
+  .rate-no{ background:#f7e2df; color:var(--seal); border:2px solid var(--seal);}
+  .rate-yes{ background:var(--jade-light); color:var(--jade); border:2px solid var(--jade);}
+
+  /* ---------- stats screen ---------- */
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;}
+  .big-stat{ background:var(--paper-light); border:2px solid var(--ink); border-radius:14px; padding:16px; text-align:center;}
+  .big-stat .bv{ font-family:"JetBrains Mono"; font-weight:700; font-size:26px; color:var(--seal);}
+  .big-stat .bl{ font-size:11px; color:var(--text-soft); margin-top:4px;}
+  .chapter-bar-row{ display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .cbr-label{ width:92px; font-size:12px; flex-shrink:0; color:var(--ink); font-weight:700;}
+  .cbr-track{ flex:1; height:14px; background:var(--paper-deep); border-radius:8px; overflow:hidden; border:1px solid var(--line);}
+  .cbr-fill{ height:100%; background:linear-gradient(90deg, var(--jade), #4a9384); }
+  .cbr-val{ width:38px; text-align:right; font-size:11px; font-family:"JetBrains Mono"; color:var(--text-soft); flex-shrink:0;}
+
+  .nav-tabs{
+    position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto;
+    background:var(--ink); display:flex; z-index:40; border-top:3px solid var(--gold);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-tab{ flex:1; text-align:center; padding:10px 4px 8px; color:#ffffff88; cursor:pointer; }
+  .nav-tab.active{ color:#fff; }
+  .nav-tab .nt-i{ font-size:19px; display:block;}
+  .nav-tab .nt-l{ font-size:10px; margin-top:2px; letter-spacing:.5px;}
+
+  .toast{
+    position:fixed; top:80px; left:50%; transform:translateX(-50%); z-index:60;
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:20px; font-size:13px;
+    box-shadow:0 4px 12px rgba(0,0,0,.3); animation: toastIn .25s ease;
+  }
+  @keyframes toastIn{ from{opacity:0; transform:translate(-50%,-10px);} to{opacity:1; transform:translate(-50%,0);} }
+
+  .loading-wrap{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:90vh; color:var(--paper-light); gap:14px;}
+  .loading-wrap .seal-mark{ width:50px; height:50px; font-size:22px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .stamp, .sheet, .explain, .toast{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="loading" class="loading-wrap">
+    <div class="seal-mark serif" style="background:var(--seal); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #fff;">考</div>
+    <div class="serif" style="font-size:15px; letter-spacing:2px;">正在铺设闯关地图…</div>
+  </div>
+
+  <div id="main" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <div class="seal-mark serif">考</div>
+        <div class="brand-text">法规通关令<small>基金从业 · 法律法规</small></div>
+      </div>
+      <div class="stat-pills">
+        <div class="pill">⭐ <span id="pill-stars">0</span></div>
+        <div class="pill">✦ <span id="pill-xp">0</span></div>
+      </div>
+    </div>
+
+    <div id="screen-map" class="screen"></div>
+    <div id="screen-quiz" class="screen hidden"></div>
+    <div id="screen-result" class="screen hidden"></div>
+    <div id="screen-mistakes" class="screen hidden"></div>
+    <div id="screen-numbers" class="screen hidden"></div>
+    <div id="screen-stats" class="screen hidden"></div>
+
+    <div class="nav-tabs">
+      <div class="nav-tab" data-tab="map"><span class="nt-i">🗺️</span><span class="nt-l">闯关地图</span></div>
+      <div class="nav-tab" data-tab="numbers"><span class="nt-i">🔢</span><span class="nt-l">数字特训</span></div>
+      <div class="nav-tab" data-tab="mistakes"><span class="nt-i">📕</span><span class="nt-l">错题本</span></div>
+      <div class="nav-tab" data-tab="stats"><span class="nt-i">📊</span><span class="nt-l">学习统计</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   数据：题库 + 数字卡
+   ============================================================ */
+const CHAPTERS = [
+{id:1, title:"金融市场与资产管理", icon:"💰", questions:[
+  {q:"货币市场融通的资金期限一般是？", o:["1年及以下","1-3年","3-5年","5年以上"], a:0, e:"货币市场是融通<b>1年及以下</b>短期资金的市场；资本市场是1年以上的长期资金市场。"},
+  {q:"为单一客户办理特定客户资产管理业务，委托的初始资产不得低于？", o:["100万元","1000万元","3000万元","5000万元"], a:2, e:"单一客户委托的初始资产<b>不得低于3000万元</b>。"},
+  {q:"为多个客户办理特定资产管理计划，单个资产管理计划的委托人不得超过？", o:["50人","100人","200人","无限制"], a:2, e:"单个资产管理计划的委托人<b>不得超过200人</b>，委托初始资产不得低于3000万但不得超过50亿。"},
+  {q:"为多个客户办理的特定资产管理计划，委托的初始资产合计不得超过？", o:["10亿元","30亿元","50亿元","100亿元"], a:2, e:"合计初始资产不得低于3000万元，但<b>不得超过50亿元</b>。"},
+  {q:"私募基金合格投资者中，单位的净资产不得低于？", o:["500万元","1000万元","2000万元","3000万元"], a:1, e:"合格投资者：单位净资产<b>不低于1000万元</b>；个人金融资产不低于300万元或近3年年均收入不低于50万元。"},
+  {q:"证券公司集合资产管理计划合格投资者，个人或家庭金融资产合计不低于？", o:["50万元","100万元","300万元","1000万元"], a:1, e:"个人/家庭金融资产合计<b>不低于100万元</b>，或机构净资产不低于1000万元。"},
+  {q:"信托公司资产管理业务合格投资者，投资一个信托计划的最低金额不少于？", o:["50万元","100万元","300万元","500万元"], a:1, e:"自然人、法人或组织投资一个信托计划的最低金额<b>不少于100万元</b>人民币。"},
+  {q:"投资基金按法律形式分类，不包括下列哪一种？", o:["契约型","公司型","有限合伙型","信托型"], a:3, e:"按法律形式分为<b>契约型、公司型、有限合伙型</b>，并无单独的“信托型”分类。"},
+  {q:"下列不属于金融市场构成要素的是？", o:["市场参与者","金融工具","金融监管机构","金融交易的组织方式"], a:2, e:"金融市场三要素是市场参与者、金融工具、金融交易的组织方式，监管机构不属于构成要素。"},
+  {q:"基金管理公司设立子公司从事私募股权基金管理业务，通常采用的组织形式是？", o:["特殊目的机构、合伙企业或公司形式","只能是合伙企业","只能是公司形式","信托计划形式"], a:0, e:"可以通过设立<b>特殊目的机构、合伙企业或公司</b>形式的私募股权投资基金来开展该业务。"}
+]},
+{id:2, title:"证券投资基金概述", icon:"📜", questions:[
+  {q:"证券投资基金所反映的经济关系本质上是？", o:["所有权关系","债权债务关系","信托关系","委托代理关系"], a:2, e:"基金反映<b>信托关系</b>；股票反映所有权关系；债券反映债权债务关系。"},
+  {q:"契约型基金与公司型基金相比，契约型基金不具备的是？", o:["法人资格","基金合同","持有人地位","设立简便性"], a:0, e:"契约型基金<b>不具有法人资格</b>，公司型基金具有法人资格。"},
+  {q:"开放式基金的净值信息披露频率是？", o:["每日","每周","每月","每季度"], a:0, e:"开放式基金<b>每日</b>公布净值；封闭式基金每周公布净值。"},
+  {q:"基金的监管机构是？", o:["中国证券投资基金业协会","证券交易所","中国证监会","中国人民银行"], a:2, e:"基金监管机构是<b>中国证监会</b>；基金业协会和证券交易所属于基金自律组织。"},
+  {q:"开放式基金相比封闭式基金的特点之一是？", o:["份额固定","可全额长期投资","向管理人提供更好的激励约束机制","折价交易为主"], a:2, e:"开放式基金的“随时可被赎回”特性，<b>向管理人提供了更好的激励约束机制</b>。"},
+  {q:"公司型基金的营运依据是？", o:["基金合同","公司章程","托管协议","招募说明书"], a:1, e:"公司型基金以<b>公司章程</b>为营运依据，通过股东会、董事会行使职权。"},
+  {q:"封闭式基金的交易价格主要受何种因素影响？", o:["基金管理人报价","市场供求关系","央行基准利率","汇率波动"], a:1, e:"封闭式基金交易价格主要受<b>市场供求关系</b>影响，可能产生折价或溢价，多为折价。"},
+  {q:"基金与股票、债券相比，其风险收益特征通常表现为？", o:["风险相对适中，收益相对稳健","高风险高收益","低风险低收益","风险收益与股票完全一致"], a:0, e:"基金组合投资、分散风险，<b>风险相对适中、收益相对稳健</b>。"}
+]},
+{id:3, title:"基金的类型", icon:"🗂️", questions:[
+  {q:"根据中国证监会分类标准，股票基金是指基金资产多少以上投资于股票？", o:["50%以上","60%以上","70%以上","80%以上"], a:3, e:"股票基金：基金资产<b>80%以上</b>投资于股票；债券基金同理80%以上投资于债券。"},
+  {q:"基金中基金（FOF）要求其资产多少以上投资于其他基金？", o:["50%","60%","70%","80%"], a:3, e:"FOF基金<b>80%以上</b>资产投资于其他基金份额。"},
+  {q:"避险策略基金原称为？", o:["货币市场基金","保本基金","指数基金","伞形基金"], a:1, e:"避险策略基金原称<b>保本基金</b>，本质上属于混合型基金。"},
+  {q:"关于ETF与LOF二级市场净值报价频率，正确的是？", o:["二者报价频率相同","ETF每15秒报价一次，LOF一天1-几次","LOF不提供报价","ETF一天报价一次"], a:1, e:"ETF每<b>15秒</b>提供一次基金份额参考净值，LOF报价频率明显低于ETF。"},
+  {q:"ETF的申购、赎回标的是？", o:["基金份额与现金对价","基金份额与一篮子证券或商品","基金份额与债券","现金与黄金"], a:1, e:"ETF申购赎回标的是<b>基金份额与一篮子证券（或商品）</b>，这正是其能进行套利交易的原因。"},
+  {q:"下列属于QDII基金被禁止从事的行为是？", o:["投资金融衍生品对冲风险","临时借入不超过净值10%的现金","参与未持有基础资产的卖空交易","认购政府债券"], a:2, e:"QDII基金<b>禁止参与未持有基础资产的卖空交易</b>；临时用途借入现金不超过净值10%是允许的。"},
+  {q:"货币市场基金不得投资的金融工具是？", o:["国债","同业存单","股票","央行票据"], a:2, e:"货币市场基金<b>不得投资股票</b>、可转换债券/可交换债券等。"},
+  {q:"增长型（成长型）基金的特点是？", o:["风险小、收益低","风险大、收益高，追求资本增值","风险收益适中","保证本金安全"], a:1, e:"增长型基金主要投资有增长潜力的股票，<b>风险大、收益高</b>，较少考虑当期收入。"},
+  {q:"分级基金的核心特点是？", o:["将基础份额分为预期风险收益不同的子份额","只能在场内交易","等同于FOF基金","保证本金不亏损"], a:0, e:"分级基金<b>将基础份额分为预期风险收益不同的子份额</b>。"},
+  {q:"我国目前办理LOF业务的交易所是？", o:["上海证券交易所","深圳证券交易所","上交所和深交所均可","全国中小企业股份转让系统"], a:1, e:"我国<b>只有深交所</b>办理LOF业务。"},
+  {q:"ETF基金合同生效后的建仓期一般不超过？", o:["1个月","2个月","3个月","6个月"], a:2, e:"建仓期<b>不超过3个月</b>，结束后选定份额折算日，对净值进行折算。"},
+  {q:"股票基金与股票相比，下列说法正确的是？", o:["股票基金价格全天波动","股票基金投资风险更集中","股票基金每个交易日只有一个价格","股票基金不能分散风险"], a:2, e:"股票每交易日内价格持续变动，而<b>股票基金每个交易日只公布一个价格（净值）</b>。"}
+]},
+{id:4, title:"证券投资基金的监管", icon:"⚖️", questions:[
+  {q:"设立公开募集基金的基金管理公司，注册资本不低于多少，且须为实缴资本？", o:["5000万元","1亿元","2亿元","5亿元"], a:1, e:"注册资本<b>不低于1亿元人民币</b>，且为实缴资本。"},
+  {q:"基金管理公司的“主要股东”是指持股比例最高且不低于？", o:["10%","15%","20%","25%"], a:3, e:"主要股东指持有股权比例最高且<b>不低于25%</b>的股东。"},
+  {q:"主要股东为自然人的，其个人金融资产应不低于？", o:["1000万元","2000万元","3000万元","5000万元"], a:2, e:"主要股东为自然人：金融资产<b>不低于3000万元</b>，且从业年限10年以上。"},
+  {q:"设立基金管理公司，拟任高级管理人员、业务人员不少于？", o:["10人","15人","20人","25人"], a:1, e:"拟任高管、业务人员<b>不少于15人</b>，并取得基金从业资格。"},
+  {q:"基金经理任职资格要求中，证券投资管理经历需达到？", o:["1年以上","2年以上","3年以上","5年以上"], a:2, e:"基金经理需有<b>3年以上</b>证券投资管理经历，并通过相应考试。"},
+  {q:"基金业协会的会员类型不包括？", o:["普通会员","联席会员","特别会员","战略会员"], a:3, e:"基金业协会会员包括<b>普通会员、联席会员、观察会员和特别会员</b>，无“战略会员”。"},
+  {q:"下列不属于基金监管基本原则的是？", o:["保障投资人利益原则","适度监管原则","垂直监管原则","审慎监管原则"], a:2, e:"基本原则为保障投资人利益、适度监管、高效监管、依法监管、审慎监管、公开公平公正监管，<b>没有“垂直监管”</b>。"},
+  {q:"基金管理人的董事、监事、高级管理人员需具备相关工作经历多少年以上？", o:["1年","2年","3年","5年"], a:2, e:"应熟悉证券投资法律法规，具有<b>3年以上</b>相关工作经历。"}
+]},
+{id:5, title:"基金职业道德", icon:"🤝", questions:[
+  {q:"基金职业道德的内容不包括？", o:["守法合规、诚实守信","专业审慎、客户至上","忠诚尽责、保守秘密","追求公司利益最大化优先"], a:3, e:"职业道德三方面是守法合规诚实守信、专业审慎客户至上、忠诚尽责保守秘密，<b>不包括“公司利益优先”</b>。"},
+  {q:"构成内幕信息的要素是？", o:["公开、重要、可靠","来源可靠、重要、非公开","广泛传播、真实有效","股价敏感、季节性"], a:1, e:"内幕信息三要素：<b>来源可靠、重要、非公开</b>。"},
+  {q:"判定是否构成“操纵市场”的关键在于？", o:["交易金额的大小","是否具有误导市场参与者的意图","持股比例高低","是否使用融资融券"], a:1, e:"<b>误导市场参与者的意图</b>是判定操纵市场的关键。"},
+  {q:"职业道德的特征不包括？", o:["特殊性","继承性","规范性","强制性"], a:3, e:"职业道德特征为特殊性、继承性、规范性、具体性，<b>没有“强制性”</b>这一表述。"}
+]},
+{id:6, title:"基金的募集、交易与登记", icon:"📋", questions:[
+  {q:"开放式基金合同生效要求持有人数不少于？", o:["100人","200人","500人","1000人"], a:1, e:"开放式基金生效需持有人数<b>≥200人</b>，份额总额≥2亿份，金额≥2亿元。"},
+  {q:"开放式基金合同生效要求份额总额不少于？", o:["1亿份","2亿份","3亿份","5亿份"], a:1, e:"份额总额<b>≥2亿份</b>，且募集金额≥2亿元。"},
+  {q:"发起式基金中，发起资金认购基金的金额不少于？", o:["500万元","1000万元","2000万元","3000万元"], a:1, e:"使用股东资金、固有资金、高管或基金经理资金认购金额<b>不少于1000万元</b>。"},
+  {q:"发起式基金的认购资金持有期限不少于？", o:["1年","2年","3年","5年"], a:2, e:"发起资金持有期限<b>不少于3年</b>。"},
+  {q:"目前我国股票型基金的认购费率最高一般不超过？", o:["1%","1.5%","2%","3%"], a:1, e:"股票型基金认购费率最高一般<b>不超过1.5%</b>；债券型基金通常在1%以下；货币型基金为0。"},
+  {q:"封闭式基金上市交易要求基金合同期限为？", o:["3年以上","5年以上","8年以上","10年以上"], a:1, e:"封闭式基金上市要求基金合同期限<b>5年以上</b>，募集金额不低于2亿元，持有人不少于1000人。"},
+  {q:"封闭式基金上市交易要求基金份额持有人不少于？", o:["200人","500人","1000人","2000人"], a:2, e:"持有人不少于<b>1000人</b>。"},
+  {q:"ETF二级市场基金份额参考净值发布的频率是？", o:["每5秒","每10秒","每15秒","每30秒"], a:2, e:"交易所每<b>15秒</b>计算并发布一次基金份额参考净值。"},
+  {q:"封闭式基金交易后，份额交割与资金交割分别为？", o:["都是T+0","都是T+1","份额T+0，资金T+1","份额T+1，资金T+0"], a:2, e:"交易份额和股份的交割为<b>T+0</b>；资金交割为<b>T+1</b>。"},
+  {q:"我国ETF最小申赎单位一般为？", o:["1万份","10万份","50万份或100万份","无限制"], a:2, e:"ETF最小申赎单位一般为<b>50万份或100万份</b>，中小投资者被排斥在一级市场之外。"},
+  {q:"LOF的申购赎回原则是？", o:["金额申购、金额赎回","份额申购、份额赎回","金额申购、份额赎回","份额申购、金额赎回"], a:2, e:"LOF遵循<b>金额申购、份额赎回</b>的原则。"}
+]},
+{id:7, title:"基金的信息披露", icon:"📰", questions:[
+  {q:"基金年度报告应在每年结束后多少日内披露？", o:["60日","90日","45日","30日"], a:1, e:"年度报告应在每年结束后<b>90个自然日内</b>披露。"},
+  {q:"基金半年度报告应在上半年结束后多少日内披露？", o:["30日","45日","60日","90日"], a:2, e:"半年度报告应在上半年结束后<b>60个自然日内</b>披露。"},
+  {q:"基金季度报告应在季度结束后多少工作日内披露？", o:["10个工作日","15个工作日","20个工作日","30个工作日"], a:1, e:"季度报告应在每季度结束后<b>15个工作日内</b>披露。"},
+  {q:"基金的定期报告不包括？", o:["年度报告","半年度报告","季度报告","月度报告"], a:3, e:"定期报告包括年度、半年度、季度报告，<b>没有月度报告</b>。"},
+  {q:"基金半年度报告是否需要审计？", o:["需要审计","不需要审计","由基金管理人自行决定","视规模而定"], a:1, e:"半年度报告<b>不要求审计</b>；年度财务报告需要审计。"},
+  {q:"货币市场基金的份额净值保持多少元不变？", o:["0.5元","1元","10元","100元"], a:1, e:"货币市场基金份额净值保持<b>1元</b>不变，不需要披露份额净值，只需披露每万份收益和7日年化收益率。"},
+  {q:"开放式基金合同生效后，每多少个月需要登载更新的招募说明书？", o:["3个月","6个月","9个月","12个月"], a:1, e:"开放式基金合同生效后每<b>6个月</b>结束之日起45日内，登载更新的招募说明书。"},
+  {q:"目前评价基金业绩较为合理的指标是？", o:["基金总资产规模","净值增长率","成立年限","持有人数量"], a:1, e:"<b>净值增长指标</b>是目前较为合理的评价基金业绩表现的指标。"}
+]},
+{id:8, title:"基金客户和销售机构", icon:"🏦", questions:[
+  {q:"下列机构中，不属于基金代销机构的是？", o:["商业银行","证券公司","信托公司","保险机构"], a:2, e:"代销机构包括商业银行、证券公司、保险机构、期货公司、第三方独立销售机构，<b>不包括信托公司</b>。"},
+  {q:"基金营销的4Ps理论指的是？", o:["产品、价格、渠道、促销","产品、价格、人员、流程","产品、包装、渠道、促销","价格、渠道、人员、流程"], a:0, e:"4Ps：<b>产品（Product）、价格（Price）、渠道（Place）、促销（Promotion）</b>。"},
+  {q:"基金销售机构保存客户身份资料的期限，自业务关系结束当年起至少为？", o:["5年","10年","15年","20年"], a:2, e:"客户身份资料和销售业务资料均<b>至少保存15年</b>。"},
+  {q:"在封闭式基金存续期间，基金投资者能否要求赎回基金份额？", o:["可以随时赎回","不得要求赎回","每年可赎回一次","由基金管理人自行决定"], a:1, e:"封闭式基金存续期间，投资者<b>不得要求赎回</b>基金份额。"}
+]},
+{id:9, title:"基金销售行为规范及信息管理", icon:"📢", questions:[
+  {q:"基金合同生效不满6个月的，宣传材料能否登载基金过往业绩？", o:["可以登载全部业绩","不得登载过往业绩","经证监会批准后可登载","只能登载近1个月业绩"], a:1, e:"基金合同生效<b>不满6个月，不得登载</b>基金过往业绩。"},
+  {q:"基金合同生效10年以上的，宣传材料应登载最近多少个完整会计年度的业绩？", o:["5个","8个","10个","全部年度"], a:2, e:"应登载最近<b>10个完整会计年度</b>的业绩。"},
+  {q:"基金产品风险等级至少分为几个等级？", o:["3级","4级","5级","6级"], a:2, e:"基金产品风险等级从低到高至少分为<b>5个等级（R1-R5）</b>。"},
+  {q:"作为专业投资者的法人或组织，最近1年末净资产不低于？", o:["1000万元","1500万元","2000万元","3000万元"], a:2, e:"专业投资者法人/组织：最近1年末净资产<b>不低于2000万元</b>，金融资产不低于1000万元。"},
+  {q:"作为专业投资者的自然人，金融资产不低于？", o:["300万元","500万元","800万元","1000万元"], a:1, e:"专业投资者自然人：金融资产<b>不低于500万元</b>，或近3年个人年均收入不低于50万元。"},
+  {q:"私募基金的合格投资者人数累计不得超过？", o:["100人","150人","200人","无限制"], a:2, e:"私募基金合格投资者累计<b>不得超过200人</b>。"},
+  {q:"货币市场基金的宣传推介应当特别提示？", o:["保证盈利","保证最低收益","不保证盈利、不保证最低收益","收益等同于银行存款"], a:2, e:"应提示货币市场基金<b>不保证盈利、不保证最低收益</b>，且≠银行存款。"}
+]},
+{id:10, title:"基金客户服务", icon:"🧭", questions:[
+  {q:"基金公司治理原则中位列首位的是？", o:["股东诚信与合作原则","基金份额持有人利益优先原则","公司独立运作原则","公平对待原则"], a:1, e:"基金公司治理原则首位为<b>基金份额持有人利益优先原则</b>。"},
+  {q:"基金公司专业委员会中，基金投资的最高决策机构是？", o:["产品审批委员会","风险控制委员会","投资决策委员会","运营估值委员会"], a:2, e:"<b>投资决策委员会</b>是基金投资的最高决策机构，属非常设议事机构。"},
+  {q:"下列属于基金公司股东会职权而非董事会职权的是？", o:["执行股东会决议","聘任解聘高级管理人员","修改公司章程","批准聘任会计师事务所"], a:2, e:"<b>修改公司章程</b>属于股东会职权；聘任高管、聘任会计师事务所属于董事会职权。"},
+  {q:"基金公司风险管理原则不包括？", o:["最高性","全面性","盈利性","权责匹配"], a:2, e:"风险管理原则为最高性、全面性、权责匹配、独立性、定性定量结合、适时性，<b>没有“盈利性”</b>。"}
+]},
+{id:12, title:"基金管理人的内部控制", icon:"🛡️", questions:[
+  {q:"内部控制制度的核心是？", o:["利润最大化","风险控制","规模扩张","品牌建设"], a:1, e:"内部控制制度应以审慎经营、防范化解风险为出发点，核心是<b>风险控制</b>。"},
+  {q:"内部控制机制四个层次中，层次最高的是？", o:["员工自律","部门各级主管的检查监督","总经理领导的监察稽核部监督","董事会领导下的审计委员会和督察长"], a:3, e:"四个层次由低到高依次为员工自律→部门主管监督→总经理监察稽核部→<b>董事会领导下的审计委员会和督察长</b>。"},
+  {q:"基金交易实行的制度，要求基金经理不得直接向交易员下达投资指令，这一制度是？", o:["分散交易制度","集中交易制度","自由交易制度","委托交易制度"], a:1, e:"基金交易业务实行<b>集中交易制度</b>。"},
+  {q:"内部控制的五项原则不包括？", o:["健全性","有效性","盈利性","相互制约"], a:2, e:"内控五原则：健全性、有效性、独立性、相互制约、成本效益，<b>没有“盈利性”</b>。"}
+]},
+{id:13, title:"基金管理人的合规管理", icon:"🔏", questions:[
+  {q:"基金管理人合规管理原则中最关键的是？", o:["客观性","独立性","专业性","协调性"], a:1, e:"合规管理原则：独立性（关键）、客观性、公正性、专业性、协调性。"},
+  {q:"基金管理公司的督察长由谁聘任，报谁核准？", o:["股东会聘任，董事会核准","董事会聘任，证监会核准","总经理聘任，董事会核准","监事会聘任，证监会核准"], a:1, e:"督察长应当设立，对董事会负责，<b>经董事会聘任，报证监会核准</b>。"},
+  {q:"督察长发现违法违规、重大经营风险或隐患的，应当？", o:["自行处理，无需上报","及时制止，并报告董事会、证监会及相关派出机构","仅向总经理报告即可","无需采取任何行动"], a:1, e:"督察长发现问题应<b>及时制止，并报告董事会、证监会及相关派出机构</b>。"}
+]}
+];
+
+// 数字特训卡：front 含空格占位，back 为答案+简短说明
+const NUMBER_CARDS = [
+ {f:"货币市场融通资金的期限一般不超过 ___ 年", b:"1年", n:"超过1年属于资本市场范畴。"},
+ {f:"单一客户特定资产管理委托初始资产不得低于 ___ 万元", b:"3000万元", n:"中国证监会另有规定的除外。"},
+ {f:"多个客户特定资管计划，单个计划委托人不得超过 ___ 人", b:"200人", n:"但单笔委托金额300万元以上的投资者数量不受限制。"},
+ {f:"多个客户特定资管计划，委托初始资产合计不得超过 ___ 亿元", b:"50亿元", n:"合计不得低于3000万元，但不得超过50亿元。"},
+ {f:"非公开募集基金合格投资者累计不得超过 ___ 人", b:"200人", n:"超过200人需转为公募方式。"},
+ {f:"私募基金合格投资者：单位净资产不低于 ___ 万元", b:"1000万元", n:"个人金融资产不低于300万元或近3年年均收入不低于50万元。"},
+ {f:"私募基金投资单只基金的金额不低于 ___ 万元", b:"100万元", n:"这是“合格投资者”认定的金额门槛。"},
+ {f:"小盘股市值绝对标准：低于 ___ 亿元人民币", b:"5亿元", n:"大盘股标准为超过20亿元人民币。"},
+ {f:"大盘股市值绝对标准：超过 ___ 亿元人民币", b:"20亿元", n:"对应小盘股标准为低于5亿元。"},
+ {f:"FOF基金持有单只基金的市值不得高于FOF资产净值的 ___ %", b:"20%", n:"且不得持有其他FOF；同一管理人全部FOF持有单只基金不超过该基金净资产的20%。"},
+ {f:"QDII基金临时借入现金的比例不得超过资产净值的 ___ %", b:"10%", n:"仅限应付赎回、交易清算等临时用途。"},
+ {f:"证监会调查重大违法行为时限制当事人证券买卖，期限不超过 ___ 个交易日（旧规）/ ___（新证券法）", b:"15个交易日 / 3个月", n:"案情复杂可再延长相同期限。"},
+ {f:"证监会工作人员调查或检查时，人员不得少于 ___ 人", b:"2人", n:"并需出示合法证件，对商业秘密负有保密义务。"},
+ {f:"证监会领导干部离职后 ___ 年内、一般工作人员离职后 ___ 年内不得到原业务相关机构任职", b:"3年 / 2年", n:"经证监会批准可任督察长、合规总监、首席风险官等职务。"},
+ {f:"私募机构成为观察会员满 ___ 年，且符合标准的可申请成为普通会员", b:"1年", n:"需同时符合资产管理规模标准及合规经营标准。"},
+ {f:"设立公募基金管理公司，注册资本不得低于 ___ 亿元人民币", b:"1亿元", n:"且必须为实缴货币资本。"},
+ {f:"基金公司主要股东是指持股比例最高且不低于 ___ %的股东", b:"25%", n:"主要股东需满足业绩、财务和信誉等条件。"},
+ {f:"主要股东为法人或其他组织的，净资产不低于 ___ 亿元", b:"2亿元", n:"主要股东为自然人的，金融资产不低于3000万元，从业10年以上。"},
+ {f:"设立基金管理公司，拟任高级管理人员、业务人员不少于 ___ 人", b:"15人", n:"且均应取得基金从业资格。"},
+ {f:"证监会受理基金管理公司设立申请后，应在 ___ 个月内作出批准或不批准决定", b:"6个月", n:"按照审慎监管原则进行审查。"},
+ {f:"基金管理人董事、监事、高级管理人员需具备相关工作经历 ___ 年以上", b:"3年", n:"应熟悉证券投资方面的法律、行政法规。"},
+ {f:"证监会验收基金管理人整改后，符合要求的应自验收完毕之日起 ___ 日内解除相关措施", b:"3日", n:"针对此前采取的监管措施。"},
+ {f:"基金管理人职责终止的，持有人大会应在 ___ 个月内选任新基金管理人", b:"6个月", n:"新管理人产生前由证监会指定临时基金管理人。"},
+ {f:"连续 ___ 年没有开展基金托管业务的，可被取消基金托管资格", b:"3年", n:"由证监会、银保监会决定。"},
+ {f:"基金份额登记数据自基金账户销户之日起，保存期限不得少于 ___ 年", b:"20年", n:"需备份至证监会认定的机构。"},
+ {f:"基金管理人应在基金份额发售 ___ 日前公布招募说明书等文件", b:"3日", n:"文件应真实、准确、完整。"},
+ {f:"基金管理人收到准予注册文件之日起 ___ 个月内须进行基金募集", b:"6个月", n:"逾期未募集需重新申请。"},
+ {f:"封闭式基金合同生效需份额总额达核准规模 ___ %以上，持有人不少于 ___ 人", b:"80% / 200人", n:"两个条件需同时满足。"},
+ {f:"开放式基金合同生效需份额总额不少于 ___ 亿份、金额不少于 ___ 亿元，持有人不少于 ___ 人", b:"2亿份 / 2亿元 / 200人", n:"三项条件需同时满足。"},
+ {f:"基金募集期限届满后 ___ 日内须聘请法定验资机构验资", b:"10日", n:"验资报告出具后10日内提交备案申请。"},
+ {f:"证监会收到验资报告和备案材料后 ___ 个工作日内予以书面确认", b:"3个工作日", n:"确认后基金合同即生效。"},
+ {f:"基金募集失败，基金管理人应在募集期限届满后 ___ 日内返还投资人已交纳的款项", b:"30日", n:"并加计银行同期存款利息。"},
+ {f:"基金宣传推介材料分发后，须在 ___ 个工作日内向证监会派出机构备案", b:"5个工作日", n:"事先需经检查并出具合规意见书。"},
+ {f:"召开基金份额持有人大会，需提前 ___ 日公告召开事项", b:"30日", n:"大会不得就未公告的事项进行表决。"},
+ {f:"基金份额持有人大会需代表 ___ 以上份额的持有人参加，方可召开", b:"1/2", n:"重新召集的大会则需代表1/3以上份额参加。"},
+ {f:"持有人大会一般事项需经参会持有人所持表决权 ___ 以上通过；换管理人/托管人、提前终止、合并等重大事项需 ___ 以上通过", b:"1/2 / 2/3", n:"重大事项门槛更高。"},
+ {f:"私募基金管理人登记材料齐备后，协会应在 ___ 个工作日内公告办结登记手续", b:"20个工作日", n:"通过网站公告私募基金管理人名单。"},
+ {f:"私募基金管理人发生重大事项的，应在 ___ 个工作日内向基金业协会报告", b:"10个工作日", n:"日常信息也需及时填报更新。"},
+ {f:"私募基金管理人应于每个会计年度结束后 ___ 个月内报送经审计的年度财务报告", b:"4个月", n:"同时报送年度投资运作基本情况。"},
+ {f:"私募基金相关记录保存期限，自基金清算终止之日起不得少于 ___ 年", b:"10年", n:"包括投资决策、交易、投资者适当性管理等记录。"},
+ {f:"证监会自受理基金募集申请之日起 ___ 个月内做出注册或不予注册决定", b:"6个月", n:"常规产品按简易程序，审查时间不超过20个工作日。"},
+ {f:"常规基金产品按简易程序注册，审查时间原则上不超过 ___ 个工作日", b:"20个工作日", n:"其他产品按普通程序，不超过6个月。"},
+ {f:"基金的募集期限自份额发售之日起计算，一般不得超过 ___ 个月", b:"3个月", n:"超期需重新申请。"},
+ {f:"发起式基金，发起资金认购金额不少于 ___ 万元，持有期限不少于 ___ 年", b:"1000万元 / 3年", n:"使用公司股东资金、固有资金或高管/基金经理资金认购。"},
+ {f:"发起式基金合同生效 ___ 年后，若资产净值低于 ___ 亿元，则基金合同自动终止", b:"3年 / 2亿元", n:"属于发起式基金特有的退出机制。"},
+ {f:"股票型基金认购费率最高一般不超过 ___ %", b:"1.5%", n:"债券型基金通常1%以下，货币型基金为0。"},
+ {f:"封闭式基金上市需基金合同期限 ___ 年以上，募集金额不低于 ___ 亿元，持有人不少于 ___ 人", b:"5年 / 2亿元 / 1000人", n:"三项条件需同时满足。"},
+ {f:"基金交易申报价格的最小变动单位为 ___ 元人民币", b:"0.001元", n:"申报数量为100份或其整数倍。"},
+ {f:"基金交易（基金上市首日除外）涨跌幅比例为 ___ %", b:"10%", n:"与股票交易涨跌幅限制规则一致。"},
+ {f:"封闭式基金交易，份额和股份交割为T+___，资金交割为T+___", b:"T+0 / T+1", n:"份额交割快于资金交割一天。"},
+ {f:"基金交易佣金不得高于成交金额的 ___ %，起点 ___ 元", b:"0.5% / 5元", n:"不足5元的按5元收取。"},
+ {f:"货币市场基金计提的销售服务费比例不高于 ___ %", b:"0.25%", n:"用于基金的持续销售和投资者服务。"},
+ {f:"单个开放日基金净赎回申请超过基金总份额的 ___ %时，为巨额赎回", b:"10%", n:"巨额赎回是开放式基金特有的风险。"},
+ {f:"巨额赎回延缓支付赎回款项，不得超过正常支付时间 ___ 个工作日", b:"20个工作日", n:"且需在指定媒体公告。"},
+ {f:"基金重大事件发生之日起 ___ 日内须披露临时报告", b:"2日", n:"区别于定期报告的固定周期披露。"},
+ {f:"基金年度报告须经 ___ 以上独立董事签字同意，由董事长签发", b:"2/3", n:"董事会审议重大关联交易等事项同样需2/3以上独董通过。"},
+ {f:"基金销售机构对符合大额交易标准的，应在交易发生后 ___ 个工作日内向反洗钱中心报告", b:"5个工作日", n:"发现可疑交易则为10个工作日内报告。"},
+ {f:"发现可疑交易或行为的，应在发生后 ___ 个工作日内向反洗钱中心报告", b:"10个工作日", n:"大额交易报告时限是5个工作日。"},
+ {f:"专业投资者（法人/组织）：最近1年末净资产不低于 ___ 万元，金融资产不低于 ___ 万元", b:"2000万元 / 1000万元", n:"还需具有2年以上相关投资经历。"},
+ {f:"专业投资者（自然人）：金融资产不低于 ___ 万元，或近3年个人年均收入不低于 ___ 万元", b:"500万元 / 50万元", n:"并具有2年以上投资经历或相关工作经历。"},
+ {f:"基金产品风险等级从低到高至少分为 ___ 个等级", b:"5个（R1-R5）", n:"普通投资者风险承受能力同样至少分为5类（C1-C5）。"},
+ {f:"私募基金投资者风险评估结果有效期最长不超过 ___ 年", b:"3年", n:"同一产品持有期超3年的，无需再次评估。"},
+ {f:"基金销售机构客户身份资料、交易记录保存期限均不得少于 ___ 年", b:"15年", n:"系统数据应逐日备份并异地存放。"},
+ {f:"基金合同应约定不少于 ___ 小时的投资冷静期", b:"24小时", n:"冷静期内募集机构不得主动联系投资者。"},
+ {f:"独立董事人数不得少于 ___ 人，且不得少于董事会人数的 ___", b:"3人 / 1/3", n:"独立董事审议重大事项需2/3以上通过。"},
+ {f:"ETF最小申赎单位一般为 ___ 万份或 ___ 万份", b:"50万份 / 100万份", n:"中小投资者被排斥在一级市场之外。"}
+];
+
+/* ============================================================
+   状态与存储
+   ============================================================ */
+let progress = {chapters:{}, totalXP:0};
+let qstats = {}; // key c{id}_q{idx} -> {wrong:bool}
+let numcards = {}; // key idx -> {box, due, reviews}
+let storageReady = false;
+
+const todayISO = () => new Date().toISOString();
+const daysFromNow = (d) => { const dt = new Date(); dt.setDate(dt.getDate()+d); return dt.toISOString(); };
+const BOX_INTERVAL = [0,0,1,3,7,14,30]; // box index -> days until due
+
+async function loadAll(){
+  try{ const r = await window.storage.get('progress'); if(r) progress = JSON.parse(r.value); }catch(e){}
+  try{ const r = await window.storage.get('qstats'); if(r) qstats = JSON.parse(r.value); }catch(e){}
+  try{ const r = await window.storage.get('numcards'); if(r) numcards = JSON.parse(r.value); }catch(e){}
+  storageReady = true;
+}
+async function saveProgress(){ try{ await window.storage.set('progress', JSON.stringify(progress)); }catch(e){ console.error('save progress failed', e); } }
+async function saveQstats(){ try{ await window.storage.set('qstats', JSON.stringify(qstats)); }catch(e){ console.error('save qstats failed', e); } }
+async function saveNumcards(){ try{ await window.storage.set('numcards', JSON.stringify(numcards)); }catch(e){ console.error('save numcards failed', e); } }
+
+function chapterProgress(id){ return progress.chapters[id] || {stars:0, bestPct:0, attempts:0}; }
+function isUnlocked(chapter, idx){ if(idx===0) return true; const prev = CHAPTERS[idx-1]; return chapterProgress(prev.id).stars > 0; }
+function totalStars(){ return Object.values(progress.chapters).reduce((s,c)=>s+(c.stars||0),0); }
+
+/* ============================================================
+   导航 / 渲染框架
+   ============================================================ */
+const screens = ['map','quiz','result','mistakes','numbers','stats'];
+function showScreen(name){
+  screens.forEach(s=>{
+    document.getElementById('screen-'+s).classList.toggle('hidden', s!==name);
+  });
+  document.querySelectorAll('.nav-tab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.tab===name || (name==='quiz'&&t.dataset.tab==='map') || (name==='result'&&t.dataset.tab==='map'));
+  });
+  window.scrollTo(0,0);
+}
+function refreshPills(){
+  document.getElementById('pill-stars').textContent = totalStars();
+  document.getElementById('pill-xp').textContent = progress.totalXP||0;
+}
+function toast(msg){
+  const t = document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 1800);
+}
+
+/* ============================================================
+   地图 / 闯关
+   ============================================================ */
+function renderMap(){
+  refreshPills();
+  const el = document.getElementById('screen-map');
+  let html = `
+    <div class="section-title">闯关地图</div>
+    <div class="section-sub">沿着考点之路逐关通关，集齐法规通关令 ⭐</div>
+    <div class="quick-actions">
+      <div class="quick-card" onclick="openMistakeReview()">
+        <div class="qi">📕</div><div class="qt">错题闯关</div>
+        <div class="qd">攻克薄弱考点</div>
+        <div class="qcount">${activeMistakeCount()} 题</div>
+      </div>
+      <div class="quick-card" onclick="goTab('numbers')">
+        <div class="qi">🔢</div><div class="qt">数字特训</div>
+        <div class="qd">闪卡速记门槛数字</div>
+        <div class="qcount">${dueNumberCount()} 待复习</div>
+      </div>
+    </div>
+    <div class="path-wrap"><div class="path-line"></div>`;
+  CHAPTERS.forEach((c, idx)=>{
+    const unlocked = isUnlocked(c, idx);
+    const cp = chapterProgress(c.id);
+    const side = idx%2===0 ? 'left':'right';
+    const stars = cp.stars||0;
+    html += `<div class="gate-row ${side}">
+      <div class="gate ${unlocked?'':'locked'} ${stars>0?'done':''}" onclick="${unlocked? `openChapterSheet(${c.id})` : `toast('完成上一关后解锁')`}">
+        <div class="gate-circle">
+          ${stars>0?`<div class="stamp-badge">✓</div>`:''}
+          <div class="num mono">${idx+1}</div>
+          <div class="ico">${unlocked? c.icon : '🔒'}</div>
+        </div>
+        <div class="gate-title">${c.title}</div>
+        <div class="gate-stars">${unlocked? starString(stars) : ''}</div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+function starString(n){
+  let s='';
+  for(let i=0;i<3;i++) s += i<n ? '⭐' : '<span style="opacity:.25">⭐</span>';
+  return s;
+}
+function goTab(name){
+  if(name==='map') renderMap();
+  if(name==='mistakes') renderMistakes();
+  if(name==='numbers') renderNumbers();
+  if(name==='stats') renderStats();
+  showScreen(name);
+}
+
+let activeSheetChapterId = null;
+function openChapterSheet(chapterId){
+  activeSheetChapterId = chapterId;
+  const c = CHAPTERS.find(x=>x.id===chapterId);
+  const cp = chapterProgress(chapterId);
+  const overlay = document.createElement('div');
+  overlay.className='overlay'; overlay.id='chapter-overlay';
+  overlay.onclick = (e)=>{ if(e.target===overlay) closeSheet(); };
+  overlay.innerHTML = `
+    <div class="sheet">
+      <h3 class="serif">${c.icon} 第${c.id}关 · ${c.title}</h3>
+      <p>本关共 ${c.questions.length} 道精选考点题，答对越多解锁更多星级与积分。</p>
+      <div class="sheet-stats">
+        <div class="sheet-stat"><div class="v mono">${starString(cp.stars||0)}</div><div class="l">已获星级</div></div>
+        <div class="sheet-stat"><div class="v mono">${cp.bestPct||0}%</div><div class="l">最佳正确率</div></div>
+        <div class="sheet-stat"><div class="v mono">${cp.attempts||0}</div><div class="l">挑战次数</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="closeSheet(); startChapterQuiz(${chapterId})">开始闯关</button>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost" onclick="closeSheet()">先看看再说</button>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+function closeSheet(){ const o = document.getElementById('chapter-overlay'); if(o) o.remove(); }
+
+/* ---- quiz session state ---- */
+let session = null; // {mode:'chapter'|'mistake', chapterId, list:[{chapterId,qIndex}], pos, correct, hearts, answered}
+
+function startChapterQuiz(chapterId){
+  const c = CHAPTERS.find(x=>x.id===chapterId);
+  const list = c.questions.map((q,i)=>({chapterId, qIndex:i}));
+  session = {mode:'chapter', chapterId, list, pos:0, correct:0, hearts:3, answered:false};
+  showScreen('quiz');
+  renderQuiz();
+}
+function activeMistakeCount(){
+  let n=0;
+  for(const k in qstats){ if(qstats[k].active) n++; }
+  return n;
+}
+function openMistakeReview(){
+  const list = [];
+  for(const k in qstats){
+    if(qstats[k].active){
+      const [cid, qi] = k.replace('c','').split('_q');
+      list.push({chapterId: parseInt(cid), qIndex: parseInt(qi)});
+    }
+  }
+  if(list.length===0){ toast('暂无错题，继续保持！'); return; }
+  session = {mode:'mistake', list, pos:0, correct:0, hearts:99, answered:false};
+  showScreen('quiz');
+  renderQuiz();
+}
+
+function currentQ(){
+  const item = session.list[session.pos];
+  const c = CHAPTERS.find(x=>x.id===item.chapterId);
+  return {chapter:c, q:c.questions[item.qIndex], chapterId:item.chapterId, qIndex:item.qIndex};
+}
+
+function renderQuiz(){
+  const el = document.getElementById('screen-quiz');
+  const {chapter, q} = currentQ();
+  const pct = Math.round((session.pos)/session.list.length*100);
+  const heartsStr = session.mode==='mistake' ? '📕 错题复习' : '❤️'.repeat(session.hearts) + '🖤'.repeat(3-session.hearts);
+  el.innerHTML = `
+    <div class="quiz-top">
+      <span class="back-x" onclick="confirmExitQuiz()">✕</span>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="hearts">${heartsStr}</div>
+    </div>
+    <div class="qcard">
+      <div class="chapter-tag">${session.mode==='mistake' ? ('第'+chapter.id+'关 · '+chapter.title) : ('第'+chapter.id+'关 · 第'+(session.pos+1)+'/'+session.list.length+'题')}</div>
+      <div class="qtext">${q.q}</div>
+    </div>
+    <div class="options" id="options-wrap">
+      ${q.o.map((opt,i)=>`<div class="opt" data-i="${i}" onclick="selectOption(${i})"><span class="tag mono">${['A','B','C','D'][i]}</span><span>${opt}</span></div>`).join('')}
+    </div>
+    <div id="explain-wrap"></div>
+    <div style="height:80px"></div>
+  `;
+}
+
+function confirmExitQuiz(){
+  if(confirm('退出本次挑战？已答的题目不会计分。')){
+    goTab('map');
+  }
+}
+
+function selectOption(i){
+  if(session.answered) return;
+  session.answered = true;
+  const {chapter, q, chapterId, qIndex} = currentQ();
+  const key = `c${chapterId}_q${qIndex}`;
+  const opts = document.querySelectorAll('#options-wrap .opt');
+  opts.forEach((o,idx)=>{
+    o.classList.add('disabled');
+    if(idx===q.a) o.classList.add('correct');
+    else if(idx===i) o.classList.add('wrong');
+    else o.classList.add('dim');
+  });
+  const isCorrect = (i===q.a);
+  if(isCorrect){
+    session.correct++;
+    if(session.mode==='mistake'){
+      if(qstats[key]) qstats[key].active = false;
+      saveQstats();
+    }
+  } else {
+    if(session.mode==='chapter') session.hearts = Math.max(0, session.hearts-1);
+    qstats[key] = qstats[key] || {active:false};
+    qstats[key].active = true;
+    saveQstats();
+  }
+  document.getElementById('explain-wrap').innerHTML = `<div class="explain">${isCorrect?'✅ 答对了！':'❌ 答错了。'} ${q.e}</div>`;
+  const bar = document.createElement('div');
+  bar.className='next-bar';
+  bar.innerHTML = `<button class="btn btn-primary" onclick="nextQuestion()">${session.pos+1>=session.list.length? '查看结果' : '下一题'}</button>`;
+  document.getElementById('screen-quiz').appendChild(bar);
+}
+
+function nextQuestion(){
+  document.querySelectorAll('.next-bar').forEach(n=>n.remove());
+  session.pos++;
+  session.answered=false;
+  if(session.mode==='chapter' && session.hearts<=0 && session.pos<session.list.length){
+    finishChapterQuiz(true);
+    return;
+  }
+  if(session.pos>=session.list.length){
+    if(session.mode==='chapter') finishChapterQuiz(false);
+    else finishMistakeQuiz();
+    return;
+  }
+  renderQuiz();
+}
+
+function finishMistakeQuiz(){
+  const el = document.getElementById('screen-result');
+  showScreen('result');
+  el.innerHTML = `
+    <div class="result-wrap">
+      <div class="result-title serif">错题复习完成</div>
+      <div class="result-sub">本次复习 ${session.list.length} 题，答对 ${session.correct} 题。答对的题目已从错题本移除。</div>
+      <div style="font-size:60px; margin:30px 0;">📗</div>
+      <button class="btn btn-jade" onclick="goTab('mistakes')">返回错题本</button>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost" onclick="goTab('map')">回到地图</button>
+    </div>`;
+}
+
+function finishChapterQuiz(failed){
+  const total = session.list.length;
+  const pct = Math.round(session.correct/total*100);
+  let stars = 0;
+  if(!failed){
+    if(pct>=100) stars=3; else if(pct>=80) stars=2; else if(pct>=60) stars=1; else stars=0;
+  }
+  const cp = chapterProgress(session.chapterId);
+  const prevStars = cp.stars||0;
+  const newStars = Math.max(prevStars, stars);
+  const xpGain = failed? 5 : (10 + stars*15);
+  progress.chapters[session.chapterId] = {
+    stars: newStars,
+    bestPct: Math.max(cp.bestPct||0, pct),
+    attempts: (cp.attempts||0)+1
+  };
+  progress.totalXP = (progress.totalXP||0) + xpGain;
+  saveProgress();
+
+  const el = document.getElementById('screen-result');
+  showScreen('result');
+  const passed = stars>0;
+  el.innerHTML = `
+    <div class="result-wrap">
+      <div class="stamp-stage">
+        <div class="stamp serif">
+          <div class="st1">${passed?'已验讫':'未通关'}</div>
+          <div class="st2">${passed? '通关':'再战'}</div>
+          <div class="st3">第${session.chapterId}关</div>
+        </div>
+      </div>
+      <div class="result-stars">${starString(stars)}</div>
+      <div class="result-title serif">${failed? '心数耗尽，关卡失败':(passed? '恭喜通关！':'还差一点，再接再厉')}</div>
+      <div class="result-sub">正确率 ${pct}%（${session.correct}/${total}题）</div>
+      <div class="xp-gain mono">+${xpGain} XP</div>
+      <button class="btn btn-primary" onclick="startChapterQuiz(${session.chapterId})">再来一次</button>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost" onclick="goTab('map')">返回地图</button>
+    </div>`;
+}
+
+/* ============================================================
+   错题本
+   ============================================================ */
+function renderMistakes(){
+  const el = document.getElementById('screen-mistakes');
+  const items = [];
+  for(const k in qstats){
+    if(qstats[k].active){
+      const m = k.match(/c(\d+)_q(\d+)/);
+      const cid = parseInt(m[1]), qi = parseInt(m[2]);
+      const c = CHAPTERS.find(x=>x.id===cid);
+      if(c && c.questions[qi]) items.push({c, q:c.questions[qi]});
+    }
+  }
+  let html = `<div class="section-title">错题本</div><div class="section-sub">答错过的题目都会留在这里，巩固之后自动消失。</div>`;
+  if(items.length===0){
+    html += `<div class="empty-state"><div class="ee">🌤️</div>暂时没有错题，保持住！</div>`;
+  } else {
+    html += `<button class="btn btn-jade" style="margin-bottom:16px" onclick="openMistakeReview()">开始复习全部 ${items.length} 题</button>`;
+    items.forEach(it=>{
+      html += `<div class="mistake-item">
+        <div class="mi-tag">第${it.c.id}关 · ${it.c.title}</div>
+        <div class="mi-q">${it.q.q}</div>
+      </div>`;
+    });
+  }
+  el.innerHTML = html;
+}
+
+/* ============================================================
+   数字特训（闪卡 + 简易间隔重复）
+   ============================================================ */
+let flashState = null; // {queue:[idx], pos, flipped}
+
+function dueNumberCount(){
+  const now = new Date();
+  let n=0;
+  NUMBER_CARDS.forEach((c,i)=>{
+    const st = numcards[i];
+    if(!st || new Date(st.due) <= now) n++;
+  });
+  return n;
+}
+
+function buildFlashQueue(){
+  const now = new Date();
+  let due = [];
+  NUMBER_CARDS.forEach((c,i)=>{
+    const st = numcards[i];
+    if(!st || new Date(st.due) <= now) due.push(i);
+  });
+  if(due.length===0) due = NUMBER_CARDS.map((_,i)=>i); // 没有到期的就全量复习
+  // 简单打乱
+  for(let i=due.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [due[i],due[j]]=[due[j],due[i]]; }
+  return due;
+}
+
+function renderNumbers(){
+  const el = document.getElementById('screen-numbers');
+  const due = dueNumberCount();
+  let mastered = 0;
+  NUMBER_CARDS.forEach((c,i)=>{ if(numcards[i] && numcards[i].box>=5) mastered++; });
+  el.innerHTML = `
+    <div class="section-title">数字特训营</div>
+    <div class="section-sub">基金法规最爱考“门槛数字”——记牢这些数字就赢了一半。系统会用间隔重复帮你巩固。</div>
+    <div class="stat-grid">
+      <div class="big-stat"><div class="bv mono">${due}</div><div class="bl">今日待复习</div></div>
+      <div class="big-stat"><div class="bv mono">${mastered}/${NUMBER_CARDS.length}</div><div class="bl">已熟练掌握</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="startFlashSession()">开始记忆闪卡</button>
+    <div style="height:14px"></div>
+    <div class="section-sub" style="margin-bottom:0">提示：点击卡片翻面查看答案，再如实标记是否记住，系统会安排下次复习时间。</div>
+  `;
+}
+
+function startFlashSession(){
+  flashState = {queue: buildFlashQueue(), pos:0, flipped:false};
+  renderFlash();
+}
+function renderFlash(){
+  const el = document.getElementById('screen-numbers');
+  if(flashState.pos >= flashState.queue.length){
+    el.innerHTML = `
+      <div class="result-wrap">
+        <div style="font-size:54px; margin:20px 0;">🎉</div>
+        <div class="result-title serif">本轮复习完成</div>
+        <div class="result-sub">共复习 ${flashState.queue.length} 张数字卡</div>
+        <button class="btn btn-jade" onclick="renderNumbers()">返回数字特训</button>
+      </div>`;
+    return;
+  }
+  const idx = flashState.queue[flashState.pos];
+  const card = NUMBER_CARDS[idx];
+  const frontHtml = card.f.replace('___', '<span class="blank">？？？</span>');
+  el.innerHTML = `
+    <div class="flash-progress"><span>第 ${flashState.pos+1} / ${flashState.queue.length} 张</span><span onclick="renderNumbers()" style="cursor:pointer">✕ 结束</span></div>
+    <div class="flashcard ${flashState.flipped?'back':''}" id="flash-card" onclick="flipFlash()">
+      <div class="face-label">${flashState.flipped? '答案':'考点'}</div>
+      <div>
+        <div class="ftext">${flashState.flipped? card.b : frontHtml}</div>
+        ${flashState.flipped? `<div class="fnote">${card.n}</div>` : ''}
+      </div>
+    </div>
+    ${flashState.flipped? `
+      <div class="rate-row">
+        <button class="rate-btn rate-no" onclick="rateFlash(false)">😵 没记住</button>
+        <button class="rate-btn rate-yes" onclick="rateFlash(true)">😎 记住了</button>
+      </div>
+    ` : `<div class="flip-hint">点击卡片查看答案 ↑</div>`}
+  `;
+}
+function flipFlash(){ if(flashState.flipped) return; flashState.flipped = true; renderFlash(); }
+function rateFlash(remembered){
+  const idx = flashState.queue[flashState.pos];
+  const st = numcards[idx] || {box:1, reviews:0};
+  if(remembered){ st.box = Math.min(6, (st.box||1)+1); } else { st.box = 1; }
+  st.reviews = (st.reviews||0)+1;
+  st.due = daysFromNow(BOX_INTERVAL[st.box] ?? 1);
+  numcards[idx] = st;
+  saveNumcards();
+  flashState.pos++;
+  flashState.flipped = false;
+  renderFlash();
+}
+
+/* ============================================================
+   学习统计
+   ============================================================ */
+function renderStats(){
+  const el = document.getElementById('screen-stats');
+  let totalQ = 0, totalChapters = CHAPTERS.length, doneChapters = 0;
+  CHAPTERS.forEach(c=>{ totalQ += c.questions.length; if(chapterProgress(c.id).stars>0) doneChapters++; });
+  let mastered = 0;
+  NUMBER_CARDS.forEach((c,i)=>{ if(numcards[i] && numcards[i].box>=5) mastered++; });
+
+  let bars = '';
+  CHAPTERS.forEach(c=>{
+    const cp = chapterProgress(c.id);
+    const pct = cp.bestPct||0;
+    bars += `<div class="chapter-bar-row">
+      <div class="cbr-label">第${c.id}关</div>
+      <div class="cbr-track"><div class="cbr-fill" style="width:${pct}%"></div></div>
+      <div class="cbr-val mono">${pct}%</div>
+    </div>`;
+  });
+
+  el.innerHTML = `
+    <div class="section-title">学习统计</div>
+    <div class="section-sub">查看整体进度，找到还需要加强的章节。</div>
+    <div class="stat-grid">
+      <div class="big-stat"><div class="bv mono">${totalStars()}</div><div class="bl">累计星级</div></div>
+      <div class="big-stat"><div class="bv mono">${progress.totalXP||0}</div><div class="bl">累计经验值</div></div>
+      <div class="big-stat"><div class="bv mono">${doneChapters}/${totalChapters}</div><div class="bl">已通关章节</div></div>
+      <div class="big-stat"><div class="bv mono">${mastered}/${NUMBER_CARDS.length}</div><div class="bl">数字卡熟练数</div></div>
+    </div>
+    <div class="section-title" style="font-size:16px; margin-top:6px;">各章节最佳正确率</div>
+    <div style="margin-top:10px">${bars}</div>
+  `;
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=> goTab(tab.dataset.tab));
+});
+
+(async function init(){
+  await loadAll();
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  renderMap();
+  showScreen('map');
+})();
+</script>
+</body>
+</html>
